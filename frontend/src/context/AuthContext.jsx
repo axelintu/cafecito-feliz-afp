@@ -31,6 +31,16 @@ function getInitialUser() {
 function AuthProvider({ children }) {
   const [user, setUser] = useState(getInitialUser);
 
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (event.key === TOKEN_KEY && !event.newValue) {
+        setUser(null);
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   const login = async (credentials) => {
     const { token } = await loginService(credentials);
     saveToken(token);
