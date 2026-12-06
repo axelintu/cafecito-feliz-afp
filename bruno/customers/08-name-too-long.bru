@@ -1,0 +1,27 @@
+meta {
+  name: Name with 101 characters is rejected (criterion 8)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Carlos de la Santísima Trinidad Maximiliano Echeverría de los Monteros de la Rosa y Costa de Albarrán",
+    "phoneOrEmail": "carlosantisimaecheverria@monteros.com"
+  }
+}
+
+tests {
+  test("responds 422 with the error on name", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details).to.eql([
+      { field: "name", message: "name must be at most 100 characters" }
+    ]);
+  });
+}
