@@ -1,0 +1,33 @@
+meta {
+  name: 60 emojis count as 120 characters and are rejected with 422, not 500
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "{{emojiName}}",
+    "phoneOrEmail": "+52{{$timestamp}}"
+  }
+}
+
+script:pre-request {
+  // An emoji is 2 UTF-16 units. The model's maxlength counts units, so the
+  // validation has to count the same way or this reaches Mongoose as a 500.
+  bru.setVar("emojiName", "😀".repeat(60));
+}
+
+tests {
+  test("responds 422 with the error on name", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details).to.eql([
+      { field: "name", message: "name must be at most 100 characters" }
+    ]);
+  });
+}

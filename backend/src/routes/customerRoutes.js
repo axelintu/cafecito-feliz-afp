@@ -26,9 +26,14 @@ const customerValidations = [
 		.isString().withMessage('name is required')
 		.bail()
 		.trim()
-		.isLength({ min: 2 }).withMessage('name must be at least 2 characters')
+		// value.length, not isLength(): isLength counts an emoji as 1 and the
+		// Mongoose schema (minlength/maxlength) as 2, so 60 emojis passed here
+		// and failed on save with a 500. Now the API, the model and the
+		// frontend count the same way.
+		.custom((value) => value.length >= 2)
+		.withMessage('name must be at least 2 characters')
 		.bail()
-		.isLength({ max: 100 })
+		.custom((value) => value.length <= 100)
 		.withMessage('name must be at most 100 characters'),
 	body('phoneOrEmail')
 		.isString().withMessage(INVALID_CONTACT)
