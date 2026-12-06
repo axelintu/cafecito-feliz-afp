@@ -91,3 +91,26 @@ tr[aria-disabled="true"] td {
 .search-term {
 	font-weight: bold;
 }
+
+/* Customers */
+.customer-form-container {
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+.customer-result {
+	border-left: 4px solid var(--pico-ins-color);
+}
+
+.customer-error {
+	background-color: var(--pico-form-element-invalid-active-border-color);
+	color: white;
+}
+
+.customer-area-code {
+	max-width: 6em;
+}
+
+.customer-field-error {
+	color: var(--pico-del-color);
+}

@@ -1,6 +1,218 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { createCustomer } from '../../services/customerService.js';
+import { formatPhone } from '../../utils/formatPhone.js';
+import { ERROR_MESSAGES } from '../../constants/errorMessages.js';
+import { CUSTOMER_MESSAGES } from '../../constants/customerMessages.js';
+
+const DEFAULT_AREA_CODE = '+52';
+
+// "Cliente frecuente registrado: María González, ID de cliente: <id>, con
+// número de teléfono: +56987654321. 0 compras acumuladas (Aún no hay
+// descuento)". The status decides the first words (201 new, 200 existing).
+function customerSummary(status, customer) {
+  const prefix = status === 201
+    ? CUSTOMER_MESSAGES.REGISTERED
+    : CUSTOMER_MESSAGES.ALREADY_EXISTS;
+  const isPhone = customer.phoneOrEmail.startsWith('+');
+  const contact = isPhone
+    ? `número de teléfono: ${formatPhone(customer.phoneOrEmail)}`
+    : `email: ${customer.phoneOrEmail}`;
+  const count = customer.purchasesCount;
+  const purchases = `${count} ${count === 1
+    ? 'compra acumulada'
+    : 'compras acumuladas'}`;
+  const discount = customer.discountPercent > 0
+    ? `${customer.discountPercent}% de descuento`
+    : CUSTOMER_MESSAGES.NO_DISCOUNT;
+
+  return `${prefix}: ${customer.name}, ID de cliente: ${customer.id}, `
+    + `con ${contact}. ${purchases} (${discount})`;
+}
+
+// The API answers 422 with { details: [{ field, message }] }. The text shown
+// comes from the field, not from the API's message (same rule as the login).
+// name has two possible errors; the length we sent tells which one it was.
+function fieldErrors(details, sentName) {
+  const errors = {};
+  for (const { field } of details ?? []) {
+    if (field === 'name') {
+      errors.name = sentName.length < 2
+        ? CUSTOMER_MESSAGES.NAME_TOO_SHORT
+        : CUSTOMER_MESSAGES.NAME_TOO_LONG;
+    }
+    if (field === 'phoneOrEmail') {
+      errors.phoneOrEmail = CUSTOMER_MESSAGES.INVALID_CONTACT;
+    }
+  }
+  return errors;
+}
+
 function Customers() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  const [contactType, setContactType] = useState('phone');
+  const [areaCode, setAreaCode] = useState(DEFAULT_AREA_CODE);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState('');
+  const [errors, setErrors] = useState({});
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const isPhone = contactType === 'phone';
+  // Only "+52" with no number counts as empty (criterion 9, decision 6)
+  const contactTyped = isPhone ? phoneNumber.trim() : email.trim();
+  // The API cleans spaces, hyphens and parentheses (decision 4)
+  const phoneOrEmail = isPhone
+    ? `${areaCode.trim()}${phoneNumber.trim()}`
+    : email.trim();
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    const sentName = name.trim();
+    setSubmitting(true);
+    setResult('');
+    setErrors({});
+    setErrorMessage('');
+
+    try {
+      const { status, customer } = await createCustomer({
+        name: sentName,
+        phoneOrEmail,
+      });
+      setResult(customerSummary(status, customer));
+      setName('');
+      setPhoneNumber('');
+      setEmail('');
+      setAreaCode(DEFAULT_AREA_CODE);
+    } catch (err) {
+      handleError(err, sentName);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleError = (err, sentName) => {
+    if (err.kind === 'VALIDATION') {
+      setErrors(fieldErrors(err.data?.details, sentName));
+    } else if (err.kind === 'UNAUTHORIZED') {
+      // The token expired while the page was open: same path as the guard
+      logout();
+      navigate('/login', { replace: true, state: { isExpired: true } });
+    } else if (err.kind === 'NETWORK') {
+      setErrorMessage(ERROR_MESSAGES.NETWORK);
+    } else {
+      setErrorMessage(ERROR_MESSAGES.UNEXPECTED);
+    }
+  };
+
   return (
-    <h1>Clientes</h1>
+    <article className="customer-form-container">
+      <h1>Clientes</h1>
+      <h2>Registrar cliente frecuente</h2>
+
+      {result && (
+        <article className="customer-result" role="status">{result}</article>
+      )}
+      {errorMessage && (
+        <article className="customer-error" role="alert">
+          <strong>{errorMessage}</strong>
+        </article>
+      )}
+
+      <form onSubmit={onSubmit} noValidate>
+        <label>
+          Nombre
+          <input
+            name="name"
+            value={name}
+            placeholder="María González"
+            autoComplete="off"
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? 'name-error' : undefined}
+          />
+          {errors.name && <small id="name-error">{errors.name}</small>}
+        </label>
+
+        <fieldset>
+          <legend>Contacto</legend>
+          <label>
+            <input
+              type="radio"
+              name="contactType"
+              value="phone"
+              checked={isPhone}
+              onChange={() => setContactType('phone')}
+            />
+            Teléfono
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="contactType"
+              value="email"
+              checked={!isPhone}
+              onChange={() => setContactType('email')}
+            />
+            Correo
+          </label>
+        </fieldset>
+
+        {isPhone ? (
+          <fieldset role="group" aria-label="Teléfono">
+            <input
+              className="customer-area-code"
+              name="areaCode"
+              value={areaCode}
+              aria-label="Lada"
+              inputMode="tel"
+              onChange={(event) => setAreaCode(event.target.value)}
+              aria-invalid={errors.phoneOrEmail ? true : undefined}
+            />
+            <input
+              name="phone"
+              type="tel"
+              value={phoneNumber}
+              placeholder="449 123 4567"
+              aria-label="Número de teléfono"
+              onChange={(event) => setPhoneNumber(event.target.value)}
+              aria-invalid={errors.phoneOrEmail ? true : undefined}
+              aria-describedby={errors.phoneOrEmail
+                ? 'contact-error'
+                : undefined}
+            />
+          </fieldset>
+        ) : (
+          <input
+            name="email"
+            type="email"
+            value={email}
+            placeholder="cliente@correo.com"
+            aria-label="Correo"
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={errors.phoneOrEmail ? true : undefined}
+            aria-describedby={errors.phoneOrEmail
+              ? 'contact-error'
+              : undefined}
+          />
+        )}
+        {errors.phoneOrEmail && (
+          <small id="contact-error" className="customer-field-error">
+            {errors.phoneOrEmail}
+          </small>
+        )}
+
+        <button
+          type="submit"
+          disabled={!name.trim() || !contactTyped || submitting}
+          aria-busy={submitting}
+        >Registrar</button>
+      </form>
+    </article>
   );
 }
 
