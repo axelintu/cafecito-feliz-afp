@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { createCustomer } from '../../services/customerService.js';
 import { formatPhone } from '../../utils/formatPhone.js';
@@ -51,7 +50,6 @@ function fieldErrors(details, sentName) {
 
 function Customers() {
   const { logout } = useAuth();
-  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [contactType, setContactType] = useState('phone');
   const [areaCode, setAreaCode] = useState(DEFAULT_AREA_CODE);
@@ -78,30 +76,33 @@ function Customers() {
     setErrors({});
     setErrorMessage('');
 
+    let response;
     try {
-      const { status, customer } = await createCustomer({
-        name: sentName,
-        phoneOrEmail,
-      });
-      setResult(customerSummary(status, customer));
-      setName('');
-      setPhoneNumber('');
-      setEmail('');
-      setAreaCode(DEFAULT_AREA_CODE);
+      response = await createCustomer({ name: sentName, phoneOrEmail });
     } catch (err) {
       handleError(err, sentName);
+      return;
     } finally {
       setSubmitting(false);
     }
+
+    // Outside the try: the customer is already saved, so a problem building
+    // the message must not be reported as a failed registration.
+    setResult(customerSummary(response.status, response.customer));
+    setName('');
+    setPhoneNumber('');
+    setEmail('');
+    setAreaCode(DEFAULT_AREA_CODE);
   };
 
   const handleError = (err, sentName) => {
     if (err.kind === 'VALIDATION') {
       setErrors(fieldErrors(err.data?.details, sentName));
     } else if (err.kind === 'UNAUTHORIZED') {
-      // The token expired while the page was open: same path as the guard
-      logout();
-      navigate('/login', { replace: true, state: { isExpired: true } });
+      // The token expired (or stopped being valid) while the page was open.
+      // No navigate() here: this route's guard sees the logout and sends you
+      // to /login with the notice. Navigating too would race with the guard.
+      logout({ expired: true });
     } else if (err.kind === 'NETWORK') {
       setErrorMessage(ERROR_MESSAGES.NETWORK);
     } else {

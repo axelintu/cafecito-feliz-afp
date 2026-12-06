@@ -37,6 +37,9 @@ function getInitialUser() {
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(getInitialUser);
+  // true when the API rejected the token (401) and we logged out because of
+  // it. The guard reads it to send you to /login with the "expired" notice.
+  const [endedByExpiry, setEndedByExpiry] = useState(false);
 
   // The storage event only fires in the other tabs: when one tab logs out,
   // the rest drop the user too.
@@ -57,18 +60,26 @@ function AuthProvider({ children }) {
     const payload = decodeToken(token);
     if (!payload) throw new Error('Token inválido del backend');
     setUser(userFromPayload(payload));
+    setEndedByExpiry(false);
   };
 
   // Both steps are needed: with only clearToken(), user stays set and the
   // guestOnly guard of /login sends you back in as if you had a session.
   // useCallback keeps the same function between renders, so an effect that
   // depends on it (Login) does not run again on every render.
-  const logout = useCallback(() => {
+  const logout = useCallback(({ expired = false } = {}) => {
     clearToken();
     setUser(null);
+    setEndedByExpiry(expired);
   }, []);
 
-  const value = { user, isAuthenticated: !!user, login, logout };
+  const value = {
+    user,
+    isAuthenticated: !!user,
+    endedByExpiry,
+    login,
+    logout,
+  };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
