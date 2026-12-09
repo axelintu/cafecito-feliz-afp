@@ -7,27 +7,46 @@ import { CUSTOMER_MESSAGES } from '../../constants/customerMessages.js';
 
 const DEFAULT_AREA_CODE = '+52';
 
-// "Cliente frecuente registrado: María González, ID de cliente: <id>, con
-// número de teléfono: +56987654321. 0 compras acumuladas (Aún no hay
-// descuento)". The status decides the first words (201 new, 200 existing).
+// The status decides the title (201 new, 200 existing). Each saved field goes
+// on its own line, label on the left and value in bold on the right.
 function customerSummary(status, customer) {
-  const prefix = status === 201
-    ? CUSTOMER_MESSAGES.REGISTERED
-    : CUSTOMER_MESSAGES.ALREADY_EXISTS;
   const isPhone = customer.phoneOrEmail.startsWith('+');
-  const contact = isPhone
-    ? `número de teléfono: ${formatPhone(customer.phoneOrEmail)}`
-    : `email: ${customer.phoneOrEmail}`;
   const count = customer.purchasesCount;
-  const purchases = `${count} ${count === 1
-    ? 'compra acumulada'
-    : 'compras acumuladas'}`;
-  const discount = customer.discountPercent > 0
-    ? `${customer.discountPercent}% de descuento`
-    : CUSTOMER_MESSAGES.NO_DISCOUNT;
+  return {
+    title: status === 201
+      ? CUSTOMER_MESSAGES.REGISTERED
+      : CUSTOMER_MESSAGES.ALREADY_EXISTS,
+    isNew: status === 201,
+    fields: [
+      ['Nombre', customer.name],
+      ['ID de cliente', customer.id],
+      isPhone
+        ? ['Teléfono', formatPhone(customer.phoneOrEmail)]
+        : ['Correo', customer.phoneOrEmail],
+      ['Compras acumuladas',
+        `${count} ${count === 1 ? 'compra' : 'compras'}`],
+      ['Descuento', customer.discountPercent > 0
+        ? `${customer.discountPercent}% de descuento`
+        : CUSTOMER_MESSAGES.NO_DISCOUNT],
+    ],
+  };
+}
 
-  return `${prefix}: ${customer.name}, ID de cliente: ${customer.id}, `
-    + `con ${contact}. ${purchases} (${discount})`;
+function CustomerSummary({ summary }) {
+  const modifier = summary.isNew ? 'is-new' : 'is-existing';
+  return (
+    <article className={`customer-result ${modifier}`} role="status">
+      <header><strong>{summary.title}</strong></header>
+      <dl className="customer-fields">
+        {summary.fields.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd><strong>{value}</strong></dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
 }
 
 // The API answers 422 with { details: [{ field, message }] }. The text shown
@@ -56,7 +75,7 @@ function Customers() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState('');
+  const [result, setResult] = useState(null);
   const [errors, setErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -72,7 +91,7 @@ function Customers() {
     e.preventDefault();
     const sentName = name.trim();
     setSubmitting(true);
-    setResult('');
+    setResult(null);
     setErrors({});
     setErrorMessage('');
 
@@ -115,9 +134,7 @@ function Customers() {
       <h1>Clientes</h1>
       <h2>Registrar cliente frecuente</h2>
 
-      {result && (
-        <article className="customer-result" role="status">{result}</article>
-      )}
+      {result && <CustomerSummary summary={result} />}
       {errorMessage && (
         <article className="customer-error" role="alert">
           <strong>{errorMessage}</strong>

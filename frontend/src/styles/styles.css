@@ -102,6 +102,34 @@ tr[aria-disabled="true"] td {
 	border-left: 4px solid var(--pico-ins-color);
 }
 
+.customer-result.is-existing {
+	border-left-color: var(--pico-primary);
+}
+
+/* One field per line: label on the left, saved value on the right */
+.customer-fields {
+	margin: 0;
+}
+
+.customer-fields div {
+	display: grid;
+	grid-template-columns: 11em 1fr;
+	gap: 1em;
+	padding: 0.25em 0;
+}
+
+.customer-fields dt {
+	color: var(--pico-muted-color);
+	font-weight: normal;
+	margin: 0;
+}
+
+.customer-fields dd {
+	margin: 0;
+	color: var(--pico-primary);
+	overflow-wrap: anywhere;
+}
+
 .customer-error {
 	background-color: var(--pico-form-element-invalid-active-border-color);
 	color: white;
