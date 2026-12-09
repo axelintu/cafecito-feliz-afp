@@ -9,7 +9,7 @@ function ProtectedRoute({
   guestOnly = false
 }) {
   const isExpired = isSessionExpired();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, endedByExpiry } = useAuth();
 
   if (!guestOnly && isExpired) {
     return <Navigate to={redirectTo} state={{
@@ -21,7 +21,7 @@ function ProtectedRoute({
       replace />;
   if (!guestOnly && !isAuthenticated)
     return <Navigate to={redirectTo} state={{
-      isExpired
+      isExpired: isExpired || endedByExpiry
     }} replace />;
   return children;
 }

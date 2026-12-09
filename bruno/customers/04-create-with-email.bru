@@ -1,0 +1,36 @@
+meta {
+  name: Create customer with email (criterion 2)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "María González",
+    "phoneOrEmail": "  {{emailMixedCase}} "
+  }
+}
+
+script:pre-request {
+  const email = "MariaGong" + Date.now() + "@Alez.com";
+  bru.setVar("emailMixedCase", email);
+  bru.setVar("email", email.toLowerCase());
+}
+
+script:post-response {
+  bru.setVar("emailCustomerId", res.body.id);
+}
+
+tests {
+  test("responds 201 with the email trimmed and lowercased", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.phoneOrEmail).to.equal(bru.getVar("email"));
+    expect(res.body.discountPercent).to.equal(0);
+  });
+}

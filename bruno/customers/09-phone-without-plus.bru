@@ -1,0 +1,27 @@
+meta {
+  name: Phone without + is rejected (criterion 6)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Josue Martinez",
+    "phoneOrEmail": "54499003980"
+  }
+}
+
+tests {
+  test("responds 422 with the error on phoneOrEmail", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details).to.eql([
+      { field: "phoneOrEmail", message: "must be a valid email or phone number" }
+    ]);
+  });
+}
