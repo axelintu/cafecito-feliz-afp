@@ -92,6 +92,68 @@ tr[aria-disabled="true"] td {
 	font-weight: bold;
 }
 
+/* Sales: products on the left, cart on the right; stacked on small screens */
+.sales-layout {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--pico-spacing);
+	align-items: start;
+}
+
+@media (min-width: 1024px) {
+	.sales-layout {
+		grid-template-columns: 3fr 2fr;
+	}
+}
+
+.cart table {
+	margin-bottom: var(--pico-spacing);
+}
+
+.cart-quantity {
+	display: flex;
+	gap: 0.25em;
+	align-items: center;
+}
+
+.cart-quantity input {
+	width: 3.5em;
+	margin: 0;
+	text-align: center;
+}
+
+.cart-quantity button {
+	padding: 0.25em 0.75em;
+}
+
+.cart-message {
+	display: block;
+	color: var(--pico-del-color);
+}
+
+.cart-amount {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.cart-totals div {
+	display: flex;
+	justify-content: space-between;
+}
+
+.cart-totals dd {
+	margin: 0;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 /* Customers */
 .customer-form-container {
 	max-width: 600px;

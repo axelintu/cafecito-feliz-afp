@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { getProducts } from '../../services/productService.js';
 import { ERROR_MESSAGES } from '../../constants/errorMessages.js';
 import { PRODUCT_MESSAGES } from '../../constants/productMessages.js';
+import { cartReducer, initialCart } from '../../cart/cart.js';
+import { formatMoney } from '../../utils/formatMoney.js';
+import Cart from './Cart.jsx';
 
 function SearchTerm({search}) {
   return <span className="search-term">"{search}"</span>;
 };
 
-function ProductsList({ loading, error, products, search }) {
+function ProductsList({ loading, error, products, search, cart, onAdd }) {
   if (loading) return <div>
     <p>{PRODUCT_MESSAGES.LOADING}</p>
     <progress />
@@ -38,20 +41,24 @@ function ProductsList({ loading, error, products, search }) {
         <tbody>
           {
             products.map((product) => {
+              // Nothing left to add: no stock, or all of it is in the cart
+              const inCart = cart.find((item) => item.id === product.id);
+              const soldOut = product.stock === 0
+                || (inCart && inCart.quantity >= product.stock);
               return (
                 <tr key={product.id} aria-disabled={ product.stock === 0 }>
                   <td>{product.name}</td>
-                  <td>{new Intl.NumberFormat('es-MX', {
-                    style: 'currency',
-                    currency: 'MXN'
-                  }).format(product.price)}</td>
+                  <td>{formatMoney(product.price)}</td>
                   <td>{product.stock === 0
                     ? 'Sin stock'
                     : product.stock
                   }</td>
                   <td className="product-list-action">
-                    <button disabled={product.stock === 0}>
-                      Agregar</button>
+                    <button
+                      type="button"
+                      disabled={soldOut}
+                      onClick={() => onAdd(product)}
+                    >Agregar</button>
                   </td>
                 </tr>
               );
@@ -75,6 +82,7 @@ function Sales() {
   const [products, setProducts] = useState([]);
   const [hasProducts, setHasProducts] = useState(false);
   const [search, setSearch] = useState('');
+  const [cart, dispatch] = useReducer(cartReducer, initialCart);
   const term = search.trim();
 
   function handleSearch(e) {
@@ -119,9 +127,15 @@ function Sales() {
         />
       </form>
 
-      <ProductsList loading={loading} error={error} products={products}
-        search={term}
-      />
+      <div className="sales-layout">
+        <section>
+          <ProductsList loading={loading} error={error} products={products}
+            search={term} cart={cart}
+            onAdd={(product) => dispatch({ type: 'add', product })}
+          />
+        </section>
+        <Cart cart={cart} dispatch={dispatch} />
+      </div>
     </>
   );
 }
