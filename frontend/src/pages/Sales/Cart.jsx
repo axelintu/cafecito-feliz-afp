@@ -54,7 +54,10 @@ function CartLine({ item, dispatch }) {
             inputMode="numeric"
             aria-label={`Cantidad de ${item.name}`}
             value={draft ?? String(item.quantity)}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setMessage('');
+            }}
             onBlur={commitDraft}
             onKeyDown={(event) => {
               if (event.key === 'Enter') event.currentTarget.blur();
