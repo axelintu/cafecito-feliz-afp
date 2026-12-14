@@ -1,0 +1,28 @@
+meta {
+  name: Name with 1 character is rejected (criterion 5)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "恵",
+    "phoneOrEmail": "+54499003980"
+  }
+}
+
+tests {
+  test("responds 422 with the error on name", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.equal("Validation failed");
+    expect(res.body.details).to.eql([
+      { field: "name", message: "name must be at least 2 characters" }
+    ]);
+  });
+}

@@ -1,16 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLocation } from 'react-router';
 import { ERROR_MESSAGES } from '../../constants/errorMessages.js';
 
 function Login() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const location = useLocation();
   const sessionExpired = location.state?.isExpired;
+
+  // The expired token was kept so the guard could tell "your session expired"
+  // from "you never logged in". That is now in location.state (which survives
+  // a reload), so the token can go. In an effect, not during render:
+  // StrictMode renders twice and the second pass would no longer see it.
+  useEffect(() => {
+    if (sessionExpired) logout();
+  }, [sessionExpired, logout]);
 
   const onSubmit = async (e) => {
     e.preventDefault();

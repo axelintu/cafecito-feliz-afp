@@ -1,0 +1,28 @@
+meta {
+  name: Without token responds 401 (DoD, Sprint 4 plan step 5)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Sin Token",
+    "phoneOrEmail": "+52{{$timestamp}}"
+  }
+}
+
+tests {
+  test("responds 401 Authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body).to.eql({
+      error: "Authentication required",
+      message: "Missing authorization token"
+    });
+  });
+}

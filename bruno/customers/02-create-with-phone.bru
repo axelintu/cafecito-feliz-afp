@@ -1,0 +1,49 @@
+meta {
+  name: Create customer with phone (criterion 1)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "María González",
+    "phoneOrEmail": "{{phone}}"
+  }
+}
+
+script:pre-request {
+  // A new number on every run, so this request always creates a customer
+  const digits = String(Date.now()).slice(-10);
+  bru.setVar("phone", "+56" + digits);
+  bru.setVar("phoneSpaced", "+56 " + digits.slice(0, 1) + " "
+    + digits.slice(1, 5) + " " + digits.slice(5));
+}
+
+script:post-response {
+  bru.setVar("phoneCustomerId", res.body.id);
+}
+
+tests {
+  test("responds 201 with the new customer", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.id).to.be.a("string");
+    expect(res.body.name).to.equal("María González");
+    expect(res.body.phoneOrEmail).to.equal(bru.getVar("phone"));
+  });
+
+  test("starts with 0 purchases and 0 % discount", function () {
+    expect(res.body.purchasesCount).to.equal(0);
+    expect(res.body.discountPercent).to.equal(0);
+  });
+
+  test("has no _id or __v", function () {
+    expect(res.body).to.not.have.property("_id");
+    expect(res.body).to.not.have.property("__v");
+  });
+}

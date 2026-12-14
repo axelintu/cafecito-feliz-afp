@@ -1,0 +1,25 @@
+meta {
+  name: Name with exactly 2 characters is accepted (criterion 7)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Al",
+    "phoneOrEmail": "+54{{$timestamp}}"
+  }
+}
+
+tests {
+  test("responds 201", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.name).to.equal("Al");
+  });
+}
