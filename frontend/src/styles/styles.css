@@ -116,14 +116,23 @@ tr[aria-disabled="true"] td {
 	align-items: center;
 }
 
+/* Buttons and field share one size so the row reads as a single control */
+.cart-quantity input,
+.cart-quantity button {
+	height: 2.5rem;
+	margin: 0;
+}
+
 .cart-quantity input {
 	width: 3.5em;
-	margin: 0;
+	padding: 0 0.25em;
 	text-align: center;
 }
 
 .cart-quantity button {
-	padding: 0.25em 0.75em;
+	width: 2.5rem;
+	padding: 0;
+	flex-shrink: 0;
 }
 
 .cart-message {
