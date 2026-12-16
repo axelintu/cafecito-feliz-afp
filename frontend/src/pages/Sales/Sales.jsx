@@ -5,6 +5,7 @@ import { ERROR_MESSAGES } from '../../constants/errorMessages.js';
 import { PRODUCT_MESSAGES } from '../../constants/productMessages.js';
 import { formatMoney } from '../../utils/formatMoney.js';
 import Cart from './Cart.jsx';
+import SaleCustomer from './SaleCustomer.jsx';
 
 function SearchTerm({search}) {
   return <span className="search-term">"{search}"</span>;
@@ -82,7 +83,7 @@ function Sales() {
   const [products, setProducts] = useState([]);
   const [hasProducts, setHasProducts] = useState(false);
   const [search, setSearch] = useState('');
-  const { cart, dispatch } = useSale();
+  const { cart, dispatch, customer, setCustomer } = useSale();
   const term = search.trim();
 
   function handleSearch(e) {
@@ -134,7 +135,10 @@ function Sales() {
             onAdd={(product) => dispatch({ type: 'add', product })}
           />
         </section>
-        <Cart cart={cart} dispatch={dispatch} />
+        <div>
+          <SaleCustomer customer={customer} onChange={setCustomer} />
+          <Cart cart={cart} dispatch={dispatch} />
+        </div>
       </div>
     </>
   );
