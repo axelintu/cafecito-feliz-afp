@@ -1,8 +1,8 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSale } from '../../context/SaleContext.jsx';
 import { getProducts } from '../../services/productService.js';
 import { ERROR_MESSAGES } from '../../constants/errorMessages.js';
 import { PRODUCT_MESSAGES } from '../../constants/productMessages.js';
-import { cartReducer, initialCart } from '../../cart/cart.js';
 import { formatMoney } from '../../utils/formatMoney.js';
 import Cart from './Cart.jsx';
 
@@ -82,7 +82,7 @@ function Sales() {
   const [products, setProducts] = useState([]);
   const [hasProducts, setHasProducts] = useState(false);
   const [search, setSearch] = useState('');
-  const [cart, dispatch] = useReducer(cartReducer, initialCart);
+  const { cart, dispatch } = useSale();
   const term = search.trim();
 
   function handleSearch(e) {

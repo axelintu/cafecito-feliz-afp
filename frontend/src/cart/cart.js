@@ -44,6 +44,8 @@ function cartReducer(cart, action) {
 			return withQuantity(cart, action.id, () => action.quantity);
 		case 'remove':
 			return cart.filter((item) => item.id !== action.id);
+		case 'reset':
+			return initialCart;
 		default:
 			throw new Error(`Unknown cart action: ${action.type}`);
 	}
