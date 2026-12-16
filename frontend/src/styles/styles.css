@@ -129,14 +129,25 @@ tr[aria-disabled="true"] td {
 	text-align: center;
 }
 
+/* Pico adds an icon and wide padding to invalid fields; here they hide the
+   number, so the error shows only with the border and the message */
+.cart-quantity input[aria-invalid] {
+	padding-inline: 0.25em !important;
+	background-image: none;
+}
+
 .cart-quantity button {
 	width: 2.5rem;
 	padding: 0;
 	flex-shrink: 0;
 }
 
+/* width 0 + min-width 100%: the message wraps inside the column instead of
+   widening it, so the buttons do not jump sideways under the pointer */
 .cart-message {
 	display: block;
+	width: 0;
+	min-width: 100%;
 	color: var(--pico-del-color);
 }
 
