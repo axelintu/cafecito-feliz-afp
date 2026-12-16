@@ -92,6 +92,79 @@ tr[aria-disabled="true"] td {
 	font-weight: bold;
 }
 
+/* Sales: products on the left, cart on the right; stacked on small screens */
+.sales-layout {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--pico-spacing);
+	align-items: start;
+}
+
+@media (min-width: 1024px) {
+	.sales-layout {
+		grid-template-columns: 3fr 2fr;
+	}
+}
+
+.cart table {
+	margin-bottom: var(--pico-spacing);
+}
+
+.cart-quantity {
+	display: flex;
+	gap: 0.25em;
+	align-items: center;
+}
+
+/* Buttons and field share one size so the row reads as a single control */
+.cart-quantity input,
+.cart-quantity button {
+	height: 2.5rem;
+	margin: 0;
+}
+
+.cart-quantity input {
+	width: 3.5em;
+	padding: 0 0.25em;
+	text-align: center;
+}
+
+/* Pico adds an icon and wide padding to invalid fields; here they hide the
+   number, so the error shows only with the border and the message */
+.cart-quantity input[aria-invalid] {
+	padding-inline: 0.25em !important;
+	background-image: none;
+}
+
+.cart-quantity button {
+	width: 2.5rem;
+	padding: 0;
+	flex-shrink: 0;
+}
+
+/* width 0 + min-width 100%: the message wraps inside the column instead of
+   widening it, so the buttons do not jump sideways under the pointer */
+.cart-message {
+	display: block;
+	width: 0;
+	min-width: 100%;
+	color: var(--pico-del-color);
+}
+
+.cart-amount {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.cart-totals div {
+	display: flex;
+	justify-content: space-between;
+}
+
+.cart-totals dd {
+	margin: 0;
+}
+
 /* Customers */
 .customer-form-container {
 	max-width: 600px;
