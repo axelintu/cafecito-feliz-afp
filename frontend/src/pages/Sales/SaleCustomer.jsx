@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { searchCustomers } from '../../services/customerService.js';
@@ -22,7 +22,7 @@ function SearchResults({ term, result, onSelect, onRetry }) {
   if (result.error) {
     return (
       <>
-        <p role="alert">{result.error}</p>
+        <p>{result.error}</p>
         <button type="button" className="secondary" onClick={onRetry}>
           Reintentar
         </button>
@@ -141,10 +141,28 @@ function CustomerSearch({ onSelect, autoFocus }) {
 // linked until another one is chosen.
 function SaleCustomer({ customer, onChange }) {
   const [changing, setChanging] = useState(false);
+  const [removed, setRemoved] = useState(false);
+  // The button that was pressed disappears, and the keyboard focus with it.
+  // After choosing, the focus goes to the customer; after removing, to the
+  // search field.
+  const focusCustomer = useRef(false);
 
   const select = (next) => {
+    focusCustomer.current = true;
     onChange(next);
     setChanging(false);
+  };
+
+  const remove = () => {
+    onChange(null);
+    setChanging(false);
+    setRemoved(true);
+  };
+
+  const customerRef = (node) => {
+    if (!node || !focusCustomer.current) return;
+    focusCustomer.current = false;
+    node.focus();
   };
 
   return (
@@ -152,7 +170,7 @@ function SaleCustomer({ customer, onChange }) {
       <h2>Cliente</h2>
       {customer && (
         <>
-          <p role="status">
+          <p role="status" tabIndex={-1} ref={customerRef}>
             Cliente: <strong>{customer.name}</strong>
             , {purchasesText(customer)}
           </p>
@@ -160,18 +178,19 @@ function SaleCustomer({ customer, onChange }) {
             <button
               type="button"
               className="secondary"
+              aria-expanded={changing}
               onClick={() => setChanging(!changing)}
             >{changing ? 'Cancelar' : 'Cambiar cliente'}</button>
             <button
               type="button"
               className="outline secondary"
-              onClick={() => select(null)}
+              onClick={remove}
             >Quitar cliente</button>
           </div>
         </>
       )}
       {(!customer || changing) && (
-        <CustomerSearch onSelect={select} autoFocus={changing} />
+        <CustomerSearch onSelect={select} autoFocus={changing || removed} />
       )}
     </article>
   );
