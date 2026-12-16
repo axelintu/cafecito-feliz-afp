@@ -1,0 +1,31 @@
+meta {
+  name: Search rocio without accent (criterion 2)
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/customers?q=rocio
+  body: none
+  auth: inherit
+}
+
+params:query {
+  q: rocio
+}
+
+tests {
+  test("finds Rocío Miranda with her discount", function () {
+    expect(res.status).to.equal(200);
+    const rocio = res.body.data.find(
+      (customer) => customer.phoneOrEmail === "rocio.miranda@correo.com");
+    expect(rocio.name).to.equal("Rocío Miranda");
+    expect(rocio.purchasesCount).to.equal(8);
+    expect(rocio.discountPercent).to.equal(15);
+  });
+
+  test("has no _id or __v", function () {
+    expect(res.body.data[0]).to.not.have.property("_id");
+    expect(res.body.data[0]).to.not.have.property("__v");
+  });
+}

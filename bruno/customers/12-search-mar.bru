@@ -1,0 +1,34 @@
+meta {
+  name: Search mar (criterion 1)
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/customers?q=mar
+  body: none
+  auth: inherit
+}
+
+params:query {
+  q: mar
+}
+
+tests {
+  // Other runs leave more customers called María, so this checks every result
+  // instead of an exact list.
+  test("every result has mar in the name or contact", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.not.be.empty;
+    for (const customer of res.body.data) {
+      const text = (customer.name + " " + customer.phoneOrEmail)
+        .normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+      expect(text).to.include("mar");
+    }
+  });
+
+  test("returns at most 20 and the real total", function () {
+    expect(res.body.data.length).to.be.at.most(20);
+    expect(res.body.total).to.be.at.least(res.body.data.length);
+  });
+}
