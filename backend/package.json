@@ -19,6 +19,7 @@
     "start": "node app.js",
     "seed": "node src/config/seed.js",
     "seed:users": "node src/config/userSeed.js",
+    "seed:customers": "node src/config/customerSeed.js",
     "test": "node --test",
     "lint": "eslint ."
   },

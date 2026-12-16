@@ -55,10 +55,12 @@ Después de configurar las variables (siguiente sección), llena la base desde
 ```shell
 npm run seed
 npm run seed:users
+npm run seed:customers
 ```
 
 `seed` borra los productos y vuelve a crear los de ejemplo. `seed:users` hace
-lo mismo con los usuarios.
+lo mismo con los usuarios. `seed:customers` no borra nada: crea tres clientes
+frecuentes de ejemplo o los regresa a sus datos iniciales.
 
 ## Configurar variables
 
@@ -171,8 +173,9 @@ npm run test:api
 Necesita:
 
 - el backend levantado en el puerto 3001;
-- la base recién llenada con `npm run seed` y `npm run seed:users`: los
-  requests de productos esperan los 4 productos activos del seed.
+- la base recién llenada con `npm run seed`, `npm run seed:users` y
+  `npm run seed:customers`: los requests esperan los 4 productos activos y los
+  3 clientes de los seeds.
 
 Para correr solo una carpeta o un request, agrega su ruta dentro de `bruno/`:
 
