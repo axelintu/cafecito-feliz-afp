@@ -1,7 +1,10 @@
 import express from 'express';
 import { body } from 'express-validator';
 import isEmail from 'validator/lib/isEmail.js';
-import { createCustomer } from '../controllers/customerController.js';
+import {
+	getCustomers,
+	createCustomer,
+} from '../controllers/customerController.js';
 import validate from '../middleware/validate.js';
 import { normalizePhoneOrEmail } from '../utils/normalizePhoneOrEmail.js';
 
@@ -42,6 +45,7 @@ const customerValidations = [
 		.custom(isPhoneOrEmail),
 ];
 
+router.get('/', getCustomers);
 router.post('/', customerValidations, validate, createCustomer);
 
 export default router;

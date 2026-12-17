@@ -10,4 +10,10 @@ const createCustomer = async ({ name, phoneOrEmail }) => {
 	return { status, customer: data };
 };
 
-export { createCustomer };
+// { data, total }: up to 20 customers and how many matched
+const searchCustomers = async (q) => {
+	const { data } = await apiClient.get('/customers', { params: { q } });
+	return data;
+};
+
+export { createCustomer, searchCustomers };

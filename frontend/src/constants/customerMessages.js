@@ -6,6 +6,10 @@ const CUSTOMER_MESSAGES = {
 	REGISTERED: 'Cliente frecuente registrado',
 	ALREADY_EXISTS: 'Cliente frecuente ya existe',
 	NO_DISCOUNT: 'Aún no hay descuento',
+	TOO_SHORT: 'Escribe al menos 2 caracteres',
+	SEARCHING: 'Buscando...',
+	SEARCH_EMPTY: 'No hay clientes que coincidan con ',
+	SEARCH_ERROR: 'Error al buscar clientes',
 };
 
 export { CUSTOMER_MESSAGES };

@@ -1,0 +1,25 @@
+meta {
+  name: Search without token (criterion 10)
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/customers?q=mar
+  body: none
+  auth: none
+}
+
+params:query {
+  q: mar
+}
+
+tests {
+  test("responds 401 Authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body).to.eql({
+      error: "Authentication required",
+      message: "Missing authorization token"
+    });
+  });
+}

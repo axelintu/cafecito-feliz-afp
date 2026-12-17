@@ -76,6 +76,11 @@ describe('cartReducer', () => {
 		assert.equal(next[2], cart[2]);
 	});
 
+	test('reset empties the cart', () => {
+		const cart = cartReducer([line(americano, 2)], { type: 'reset' });
+		assert.deepEqual(cart, []);
+	});
+
 	test('an unknown action throws', () => {
 		assert.throws(() => cartReducer([], { type: 'clear' }));
 	});

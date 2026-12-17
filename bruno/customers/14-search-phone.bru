@@ -1,0 +1,26 @@
+meta {
+  name: Search by phone (criterion 3)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/customers?q=%2B56987654321
+  body: none
+  auth: inherit
+}
+
+params:query {
+  q: %2B56987654321
+}
+
+tests {
+  // A raw + in a URL means a space; %2B is the + sign
+  test("finds only María González", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.total).to.equal(1);
+    expect(res.body.data[0].name).to.equal("María González");
+    expect(res.body.data[0].phoneOrEmail).to.equal("+56987654321");
+    expect(res.body.data[0].discountPercent).to.equal(5);
+  });
+}
