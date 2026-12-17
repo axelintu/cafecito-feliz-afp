@@ -68,7 +68,7 @@ function SearchResults({ term, result, onSelect, onRetry }) {
   );
 }
 
-function CustomerSearch({ onSelect, autoFocus }) {
+function CustomerSearch({ onSelect, autoFocus, inputRef }) {
   const { logout } = useAuth();
   const [search, setSearch] = useState('');
   const [result, setResult] = useState(null);
@@ -116,6 +116,7 @@ function CustomerSearch({ onSelect, autoFocus }) {
     <>
       <form role="search" onSubmit={(event) => event.preventDefault()}>
         <input
+          ref={inputRef}
           type="search"
           aria-label="Buscar cliente"
           placeholder="Nombre, teléfono o correo"
@@ -139,7 +140,7 @@ function CustomerSearch({ onSelect, autoFocus }) {
 // The customer of the sale in progress. Without one, the search is open. With
 // one, the search only opens with "Cambiar cliente", and the customer stays
 // linked until another one is chosen.
-function SaleCustomer({ customer, onChange }) {
+function SaleCustomer({ customer, onChange, searchRef }) {
   const [changing, setChanging] = useState(false);
   const [removed, setRemoved] = useState(false);
   // The button that was pressed disappears, and the keyboard focus with it.
@@ -190,7 +191,11 @@ function SaleCustomer({ customer, onChange }) {
         </>
       )}
       {(!customer || changing) && (
-        <CustomerSearch onSelect={select} autoFocus={changing || removed} />
+        <CustomerSearch
+          onSelect={select}
+          autoFocus={changing || removed}
+          inputRef={searchRef}
+        />
       )}
     </article>
   );
