@@ -2,9 +2,10 @@ import { useState } from 'react';
 import {
   parseQuantity,
   lineTotal,
-  cartSubtotal,
+  cartTotals,
 } from '../../cart/cart.js';
 import { formatMoney } from '../../utils/formatMoney.js';
+import { discountReason } from '../../utils/customerText.js';
 import { CART_MESSAGES } from '../../constants/cartMessages.js';
 
 // One row of the cart. While the seller types, the field shows what they
@@ -92,11 +93,13 @@ function CartLine({ item, dispatch }) {
   );
 }
 
-function Cart({ cart, dispatch }) {
-  const subtotal = cartSubtotal(cart);
-  // The discount arrives with the customer (Stories 6 and 7); until then
-  // the total is the subtotal.
-  const total = subtotal;
+// The totals are not state: they are calculated on every render from the cart
+// and the customer, so they change on their own when either one does. They are
+// what the seller tells the customer; the API calculates them again when the
+// sale is registered (Story 8).
+function Cart({ cart, dispatch, customer, onAddCustomer }) {
+  const { subtotal, discount, total } =
+    cartTotals(cart, customer?.discountPercent);
 
   return (
     <article className="cart">
@@ -120,11 +123,29 @@ function Cart({ cart, dispatch }) {
           </tbody>
         </table>
       )}
+      {!customer && cart.length > 0 && (
+        <div className="cart-add-customer">
+          <p>{CART_MESSAGES.ADD_CUSTOMER}</p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={onAddCustomer}
+          >Agregar cliente</button>
+        </div>
+      )}
       <dl className="cart-totals">
         <div>
           <dt>Subtotal</dt>
           <dd>{formatMoney(subtotal)}</dd>
         </div>
+        {customer && (
+          <div>
+            <dt>Descuento</dt>
+            <dd>
+              {formatMoney(discount)} - ({discountReason(customer)})
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Total</dt>
           <dd><strong>{formatMoney(total)}</strong></dd>

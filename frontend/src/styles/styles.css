@@ -159,9 +159,25 @@ tr[aria-disabled="true"] td {
 .cart-totals div {
 	display: flex;
 	justify-content: space-between;
+	gap: 1em;
 }
 
+/* The reason of the discount is long: it wraps on the right */
 .cart-totals dd {
+	margin: 0;
+	text-align: right;
+}
+
+.cart-add-customer {
+	margin-bottom: var(--pico-spacing);
+}
+
+.cart-add-customer p {
+	margin-bottom: 0.5em;
+}
+
+.cart-add-customer button {
+	width: auto;
 	margin: 0;
 }
 
