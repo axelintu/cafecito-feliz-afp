@@ -170,11 +170,9 @@ tr[aria-disabled="true"] td {
 	margin-bottom: 0.5em;
 }
 
+/* The space goes on the form, not on the input: on focus Pico outlines the
+   whole form, and a margin inside it shows up as a second field below */
 .sale-customer form {
-	margin-bottom: 0;
-}
-
-.sale-customer input[type="search"] {
 	margin-bottom: 0.5em;
 }
 
