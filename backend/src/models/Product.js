@@ -32,6 +32,15 @@ const productSchema = new mongoose.Schema(
 	}
 );
 
+// One product per name, and "cafe latte" is the same as "Café Latte": with
+// strength 1 the collation ignores case and accents (but in Spanish n and ñ
+// are still different). The index is what guarantees it: with only a find()
+// before saving, two requests at once would both pass.
+productSchema.index(
+	{ name: 1 },
+	{ unique: true, collation: { locale: 'es', strength: 1 } }
+);
+
 const Product = mongoose.model('Product', productSchema);
 
 export default Product;
