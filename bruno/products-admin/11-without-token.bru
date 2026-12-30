@@ -1,0 +1,25 @@
+meta {
+  name: Without token responds 401 (criterion 8)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/products
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Sin token",
+    "price": 1,
+    "stock": 1
+  }
+}
+
+tests {
+  test("responds 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}
