@@ -5,6 +5,7 @@ import {
 	parseQuantity,
 	lineTotal,
 	cartSubtotal,
+	cartTotals,
 } from './cart.js';
 
 const americano = { id: 'a', name: 'Café Americano', price: 40, stock: 6 };
@@ -124,5 +125,44 @@ describe('totals', () => {
 		const cafe = { id: 'c', price: 0.1, stock: 10 };
 		const pan = { id: 'p', price: 0.2, stock: 10 };
 		assert.equal(cartSubtotal([line(cafe, 1), line(pan, 1)]), 0.3);
+	});
+});
+
+describe('cartTotals', () => {
+	// 2 x Café Americano + 1 x Café Latte, as in the criteria of issue #8
+	const cart = [line(americano, 2), line(latte, 1)];
+
+	const cases = [
+		[5, 6.25, 118.75, 'criterion 1'],
+		[10, 12.5, 112.5, 'criteria 2 and 3'],
+		[15, 18.75, 106.25, 'criterion 4'],
+		[0, 0, 125, 'criterion 5'],
+	];
+	for (const [percent, discount, total, criterion] of cases) {
+		test(`${percent} % of 125 (${criterion})`, () => {
+			assert.deepEqual(cartTotals(cart, percent),
+				{ subtotal: 125, discount, total });
+		});
+	}
+
+	test('without a customer there is no discount (criterion 6)', () => {
+		assert.deepEqual(cartTotals(cart),
+			{ subtotal: 125, discount: 0, total: 125 });
+	});
+
+	test('half a cent rounds up, like the API contract', () => {
+		const order = [line({ id: 'x', price: 14.5, stock: 1 }, 1)];
+		assert.deepEqual(cartTotals(order, 5),
+			{ subtotal: 14.5, discount: 0.73, total: 13.77 });
+	});
+
+	test('half a cent is not lost to floating point', () => {
+		const order = [line({ id: 'x', price: 25.5, stock: 1 }, 1)];
+		assert.equal(cartTotals(order, 5).discount, 1.28);
+	});
+
+	test('an empty cart is 0 even with a discount', () => {
+		assert.deepEqual(cartTotals([], 15),
+			{ subtotal: 0, discount: 0, total: 0 });
 	});
 });

@@ -158,10 +158,34 @@ tr[aria-disabled="true"] td {
 
 .cart-totals div {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
+	column-gap: 1em;
 }
 
 .cart-totals dd {
+	margin: 0;
+	text-align: right;
+}
+
+/* On its own line and on the left, so the amounts stay in a clean column */
+.cart-totals .cart-discount-reason {
+	flex-basis: 100%;
+	color: var(--pico-muted-color);
+	font-size: 0.875em;
+	text-align: left;
+}
+
+.cart-add-customer {
+	margin-bottom: var(--pico-spacing);
+}
+
+.cart-add-customer p {
+	margin-bottom: 0.5em;
+}
+
+.cart-add-customer button {
+	width: auto;
 	margin: 0;
 }
 

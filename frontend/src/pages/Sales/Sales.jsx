@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSale } from '../../context/SaleContext.jsx';
 import { getProducts } from '../../services/productService.js';
 import { ERROR_MESSAGES } from '../../constants/errorMessages.js';
@@ -84,6 +84,9 @@ function Sales() {
   const [hasProducts, setHasProducts] = useState(false);
   const [search, setSearch] = useState('');
   const { cart, dispatch, customer, setCustomer } = useSale();
+  // "Agregar cliente" is in the cart and the search field in the customer
+  // panel: this ref lets one put the cursor in the other.
+  const customerSearchRef = useRef(null);
   const term = search.trim();
 
   function handleSearch(e) {
@@ -136,8 +139,10 @@ function Sales() {
           />
         </section>
         <div>
-          <SaleCustomer customer={customer} onChange={setCustomer} />
-          <Cart cart={cart} dispatch={dispatch} />
+          <SaleCustomer customer={customer} onChange={setCustomer}
+            searchRef={customerSearchRef} />
+          <Cart cart={cart} dispatch={dispatch} customer={customer}
+            onAddCustomer={() => customerSearchRef.current?.focus()} />
         </div>
       </div>
     </>

@@ -70,6 +70,23 @@ const lineTotal = (item) => roundCents(item.price * item.quantity);
 const cartSubtotal = (cart) =>
 	roundCents(cart.reduce((sum, item) => sum + item.price * item.quantity, 0));
 
+// What the seller charges. The percent comes from the API with the customer;
+// without a customer it is 0. The discount is rounded to cents first and the
+// total is subtracted from it, so the three amounts on screen always add up.
+function cartTotals(cart, discountPercent = 0) {
+	const subtotal = cartSubtotal(cart);
+	const discount = percentOf(subtotal, discountPercent);
+	return { subtotal, discount, total: roundCents(subtotal - discount) };
+}
+
+// Multiplied in whole cents: 5 % of $25.50 is 1.275, but 1.275 * 100 is
+// 127.49999999999999 in JavaScript and would round to $1.27. With cents it is
+// 2550 * 5 / 100 = 127.5, and rounds to $1.28.
+function percentOf(amount, percent) {
+	const cents = Math.round(amount * 100);
+	return Math.round(cents * percent / 100) / 100;
+}
+
 // 0.1 + 0.2 is 0.30000000000000004 in JavaScript; money is kept in cents.
 function roundCents(amount) {
 	return Math.round(amount * 100) / 100;
@@ -81,4 +98,5 @@ export {
 	parseQuantity,
 	lineTotal,
 	cartSubtotal,
+	cartTotals,
 };
