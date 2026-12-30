@@ -14,13 +14,14 @@ Solo las carpetas: los archivos cambian con cada historia, las carpetas casi no.
 │       ├── middleware/   errores en JSON, validación y logger
 │       ├── models/       esquemas de Mongoose
 │       ├── routes/       rutas bajo /api
+│       ├── services/     reglas de negocio: descuento y ventas
 │       └── utils/        helpers, con sus tests (*.test.js)
 ├── bruno/                requests de la API, un archivo por caso
 ├── frontend/             React con Vite
 │   └── src/
 │       ├── components/   piezas reutilizables, como ProtectedRoute
 │       ├── constants/    mensajes, roles y redirecciones
-│       ├── context/      la sesión (AuthContext)
+│       ├── context/      la sesión y la venta en curso
 │       ├── layout/       encabezado y menú
 │       ├── pages/        una carpeta por pantalla
 │       ├── services/     llamadas a la API con axios
@@ -146,9 +147,9 @@ Sin sesión, cualquier página manda a `/login`. La sesión dura lo que diga
 
 ### Tests unitarios
 
-Los helpers del backend tienen tests con `node --test`, el corredor que trae
+Los helpers del backend y del frontend tienen tests con `node --test`, el corredor que trae
 Node, sin instalar nada. Cada `*.test.js` va junto al archivo que prueba.
-Desde `backend/`:
+Desde `backend/` o `frontend/`:
 
 ```shell
 npm test
@@ -175,7 +176,8 @@ Necesita:
 - el backend levantado en el puerto 3001;
 - la base recién llenada con `npm run seed`, `npm run seed:users` y
   `npm run seed:customers`: los requests esperan los 4 productos activos y los
-  3 clientes de los seeds.
+  3 clientes de los seeds. Cada corrida vende 3 Café Latte; cuando se acaben,
+  corre otra vez `npm run seed`.
 
 Para correr solo una carpeta o un request, agrega su ruta dentro de `bruno/`:
 
