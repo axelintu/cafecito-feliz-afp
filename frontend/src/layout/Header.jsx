@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { isSessionExpired } from '../utils/auth.js';
 import { ROLE_NAMES } from '../constants/roles.js';
 
-function Menu({ children, type, className, enableMenu = true }) {
+function Menu({ children, type, className, enableMenu = true, isAdmin }) {
   const navClass = [
     'container-fluid',
     type && `${type}-container`,
@@ -17,7 +17,7 @@ function Menu({ children, type, className, enableMenu = true }) {
       {enableMenu && (
         <ul className={`${type ? type + '-menu' : ''}`}>
           <li><Link to="/ventas">Ventas</Link></li>
-          <li><Link to="/productos">Productos</Link></li>
+          {isAdmin && <li><Link to="/productos">Productos</Link></li>}
           <li><Link to="/clientes">Clientes</Link></li>
         </ul>
       )}
@@ -32,10 +32,12 @@ function Header() {
     isAuthenticated
     && pathname !== '/login'
     && !isSessionExpired();
+  // Only hides the link: the route and the API check the role on their own
+  const isAdmin = user?.role === 'Admin';
   return (
     <>
       <header className="cafecito-header header-block">
-        <Menu type="desktop" enableMenu={hasSession}>
+        <Menu type="desktop" enableMenu={hasSession} isAdmin={isAdmin}>
           <h1 className="cafecito-logo">
             <span className="visually-hidden">Cafecito Feliz</span>
             <CafecitoLogo height={44} aria-hidden="true" focusable="false" />
@@ -47,7 +49,9 @@ function Header() {
           }
         </Menu>
       </header>
-      {hasSession && <Menu className="header-block" type="mobile" />}
+      {hasSession && (
+        <Menu className="header-block" type="mobile" isAdmin={isAdmin} />
+      )}
     </>
   );
 }

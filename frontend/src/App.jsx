@@ -22,7 +22,7 @@ function App() {
                 <Home /></ProtectedRoute>} />
               <Route path="/ventas" element={<ProtectedRoute>
                 <Sales /></ProtectedRoute>} />
-              <Route path="/productos" element={<ProtectedRoute>
+              <Route path="/productos" element={<ProtectedRoute role="Admin">
                 <Products /></ProtectedRoute>} />
               <Route path="/clientes" element={<ProtectedRoute>
                 <Customers /></ProtectedRoute>} />
