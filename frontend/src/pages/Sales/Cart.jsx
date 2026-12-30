@@ -141,8 +141,9 @@ function Cart({ cart, dispatch, customer, onAddCustomer }) {
         {customer && (
           <div>
             <dt>Descuento</dt>
-            <dd>
-              {formatMoney(discount)} - ({discountReason(customer)})
+            <dd>{formatMoney(discount)}</dd>
+            <dd className="cart-discount-reason">
+              ({discountReason(customer)})
             </dd>
           </div>
         )}
