@@ -23,6 +23,6 @@ tests {
 
   test("is trimmed and returns the full list", function () {
     const names = res.body.data.map((product) => product.name);
-    expect(names).to.eql(["Café Americano", "Café Latte", "Capuchino", "Té Verde"]);
+    expect(names).to.include.members(["Café Americano", "Café Latte", "Capuchino", "Té Verde"]);
   });
 }

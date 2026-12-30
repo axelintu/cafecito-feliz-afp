@@ -21,9 +21,10 @@ tests {
     expect(res.body.total).to.equal(res.body.data.length);
   });
 
-  // Active products of the seed: run npm run seed in backend/ first.
+  // Active products of the seed: run npm run seed in backend/ first. There can
+  // be more: products-admin creates one on every run.
   test("returns the full list, the same as without q", function () {
     const names = res.body.data.map((product) => product.name);
-    expect(names).to.eql(["Café Americano", "Café Latte", "Capuchino", "Té Verde"]);
+    expect(names).to.include.members(["Café Americano", "Café Latte", "Capuchino", "Té Verde"]);
   });
 }
