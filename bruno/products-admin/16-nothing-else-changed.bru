@@ -1,0 +1,26 @@
+meta {
+  name: The rejected requests changed nothing (criteria 4, 5 and 8)
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/products
+  body: none
+  auth: none
+}
+
+tests {
+  test("the product is as the two valid updates left it", function () {
+    const product = res.body.data
+      .find((p) => p.name === bru.getVar("productName"));
+    expect(product.price).to.equal(48);
+    expect(product.stock).to.equal(0);
+  });
+
+  test("the requests without permission created nothing", function () {
+    const names = res.body.data.map((product) => product.name);
+    expect(names).to.not.include("Sin token");
+    expect(names).to.not.include("Del vendedor");
+  });
+}

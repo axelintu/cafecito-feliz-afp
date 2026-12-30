@@ -25,6 +25,6 @@ tests {
   // Express turns ?q=a&q=b into the array ['a', 'b']: not a 500.
   test("ignores a repeated q and returns the full list", function () {
     const names = res.body.data.map((product) => product.name);
-    expect(names).to.eql(["Café Americano", "Café Latte", "Capuchino", "Té Verde"]);
+    expect(names).to.include.members(["Café Americano", "Café Latte", "Capuchino", "Té Verde"]);
   });
 }

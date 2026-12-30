@@ -1,0 +1,26 @@
+meta {
+  name: Invalid fields respond 422 (criterion 5)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/products
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "X",
+    "price": 0,
+    "stock": -1
+  }
+}
+
+tests {
+  test("responds 422 with the three fields", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details.map((d) => d.field)).to.eql(["name", "price", "stock"]);
+  });
+}

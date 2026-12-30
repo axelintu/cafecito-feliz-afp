@@ -1,0 +1,26 @@
+meta {
+  name: Decimals in stock and a third one in price respond 422
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/products
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "{{productName}}",
+    "price": 1.005,
+    "stock": 1.5
+  }
+}
+
+tests {
+  test("responds 422 on price and stock", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details.map((d) => d.field)).to.eql(["price", "stock"]);
+  });
+}

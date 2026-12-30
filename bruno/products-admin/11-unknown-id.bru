@@ -1,0 +1,24 @@
+meta {
+  name: Unknown id responds 404 (criterion 9)
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/products/000000000000000000000000
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "price": 1
+  }
+}
+
+tests {
+  test("responds 404 with the id", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body).to.eql({ error: "Product not found", id: "000000000000000000000000" });
+  });
+}

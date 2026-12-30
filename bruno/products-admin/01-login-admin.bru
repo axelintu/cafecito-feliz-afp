@@ -1,0 +1,31 @@
+meta {
+  name: Login admin (token for this folder)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@cafecitofeliz.com",
+    "password": "s3cretosDePassword"
+  }
+}
+
+script:post-response {
+  bru.setVar("token", res.body.token);
+  // A new name on every run: nothing deletes the products created here
+  bru.setVar("productName", "Bruno " + Date.now());
+}
+
+tests {
+  test("responds 200 with a token", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.token).to.be.a("string");
+  });
+}

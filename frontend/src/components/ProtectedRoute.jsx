@@ -6,7 +6,8 @@ import { isSessionExpired } from '../utils/auth.js';
 function ProtectedRoute({
   children,
   redirectTo = '/login',
-  guestOnly = false
+  guestOnly = false,
+  role
 }) {
   const isExpired = isSessionExpired();
   const { isAuthenticated, user, endedByExpiry } = useAuth();
@@ -23,6 +24,9 @@ function ProtectedRoute({
     return <Navigate to={redirectTo} state={{
       isExpired: isExpired || endedByExpiry
     }} replace />;
+  // With a session but another role: to their own page, not to /login
+  if (role && user.role !== role)
+    return <Navigate to={PAGE_REDIRECT_TO[user.role]} replace />;
   return children;
 }
 

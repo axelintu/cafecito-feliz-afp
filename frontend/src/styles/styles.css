@@ -286,3 +286,49 @@ tr[aria-disabled="true"] td {
 .customer-field-error {
 	color: var(--pico-del-color);
 }
+
+/* Products: the list on the left, the form on the right */
+.products-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--pico-spacing);
+	align-items: start;
+}
+
+@media (min-width: 1024px) {
+	.products-layout {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	}
+}
+
+/* On a phone the four columns only fit with less padding. If a long name
+   still does not fit, the table scrolls and not the whole page. */
+.products-layout section {
+	overflow-x: auto;
+}
+
+@media (max-width: 575px) {
+	.products-layout th,
+	.products-layout td {
+		padding-inline: 0.5rem;
+	}
+}
+
+.product-notice {
+	border-left: 0.25rem solid var(--pico-ins-color);
+}
+
+.product-form-error {
+	color: var(--pico-del-color);
+}
+
+.product-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+}
+
+.product-form-actions button {
+	width: auto;
+	margin: 0;
+}

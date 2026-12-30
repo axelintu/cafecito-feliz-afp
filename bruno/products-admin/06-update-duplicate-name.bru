@@ -1,0 +1,24 @@
+meta {
+  name: Renaming to an existing name responds 400 (criterion 4)
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/products/{{productId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "CAFÉ LATTE"
+  }
+}
+
+tests {
+  test("responds 400 on name", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.details[0].field).to.equal("name");
+  });
+}

@@ -139,6 +139,7 @@ El seed de usuarios crea dos cuentas, con las contraseñas que pusiste en el
 | Victor Carmelo (Vendedor) | `vendedor@cafecitofeliz.com` | `SEED_SELLER_PASSWORD` | `/ventas` |
 | Armin Feliciano (Administrador) | `admin@cafecitofeliz.com` | `SEED_ADMIN_PASSWORD` | `/productos` |
 
+`/productos` es solo para el administrador: a un vendedor lo manda a `/ventas`.
 Sin sesión, cualquier página manda a `/login`. La sesión dura lo que diga
 `JWT_EXPIRES_IN` (8 horas); al vencer, vuelve a `/login` con un aviso.
 
