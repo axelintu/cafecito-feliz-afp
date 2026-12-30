@@ -5,7 +5,7 @@ import { PRODUCT_MESSAGES } from '../../constants/productMessages.js';
 import { formatMoney } from '../../utils/formatMoney.js';
 import ProductForm from './ProductForm.jsx';
 
-function ProductsTable({ products, editingId, onEdit }) {
+function ProductsTable({ products, editingId, saving, onEdit }) {
   return (
     <table className="striped">
       <thead>
@@ -27,7 +27,7 @@ function ProductsTable({ products, editingId, onEdit }) {
                 type="button"
                 className="secondary"
                 aria-label={`Editar ${product.name}`}
-                disabled={product.id === editingId}
+                disabled={saving || product.id === editingId}
                 onClick={() => onEdit(product)}
               >Editar</button>
             </td>
@@ -44,6 +44,9 @@ function Products() {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
+  // Here and not in the form: "Editar" would replace the form while it waits
+  // for the API, and its answer would be lost
+  const [saving, setSaving] = useState(false);
   // Goes up with every saved product: loads the list again and, as part of
   // the form's key, empties it
   const [saves, setSaves] = useState(0);
@@ -74,7 +77,13 @@ function Products() {
     setEditing(product);
   };
 
+  const handleSave = () => {
+    setNotice('');
+    setSaving(true);
+  };
+
   const handleSaved = (product) => {
+    setSaving(false);
     const text = editing
       ? PRODUCT_MESSAGES.UPDATED
       : PRODUCT_MESSAGES.REGISTERED;
@@ -100,7 +109,7 @@ function Products() {
           )}
           {products?.length > 0 && (
             <ProductsTable products={products} editingId={editing?.id}
-              onEdit={startEditing} />
+              saving={saving} onEdit={startEditing} />
           )}
         </section>
         <div>
@@ -108,9 +117,9 @@ function Products() {
             {notice && <article className="product-notice">{notice}</article>}
           </div>
           <ProductForm key={`${editing?.id ?? 'new'}-${saves}`}
-            product={editing}
-            onSubmitting={() => setNotice('')}
-            onSaved={handleSaved}
+            product={editing} saving={saving}
+            onSave={handleSave} onSaved={handleSaved}
+            onError={() => setSaving(false)}
             onCancel={() => setEditing(null)} />
         </div>
       </div>

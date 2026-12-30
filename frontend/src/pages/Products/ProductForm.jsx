@@ -33,11 +33,12 @@ function Field({ label, name, value, error, onChange, ...inputProps }) {
 // Creates a product, or edits the one it receives. The fields start with that
 // product and then belong to the form: Products gives it another key to start
 // over with a different one, instead of copying props to state in an effect.
-function ProductForm({ product, onSubmitting, onSaved, onCancel }) {
+function ProductForm({
+  product, saving, onSave, onSaved, onError, onCancel,
+}) {
   const { logout } = useAuth();
   const [fields, setFields] = useState(() => toFields(product));
   const [errors, setErrors] = useState({});
-  const [submitting, setSubmitting] = useState(false);
 
   const edited = toProduct(fields);
   const changes = product ? changedFields(product, edited) : edited;
@@ -48,8 +49,7 @@ function ProductForm({ product, onSubmitting, onSaved, onCancel }) {
 
   const onSubmit = async (event) => {
     event.preventDefault();
-    setSubmitting(true);
-    onSubmitting();
+    onSave();
     setErrors({});
     let saved;
     try {
@@ -57,7 +57,7 @@ function ProductForm({ product, onSubmitting, onSaved, onCancel }) {
         ? await updateProduct(product.id, changes)
         : await createProduct(edited);
     } catch (err) {
-      setSubmitting(false);
+      onError();
       if (err.kind === 'UNAUTHORIZED') logout({ expired: true });
       else setErrors(productErrors(err));
       return;
@@ -87,14 +87,14 @@ function ProductForm({ product, onSubmitting, onSaved, onCancel }) {
         <div className="product-form-actions">
           <button
             type="submit"
-            disabled={isEmpty || !hasChanges || submitting}
-            aria-busy={submitting}
+            disabled={isEmpty || !hasChanges || saving}
+            aria-busy={saving}
           >{product ? 'Guardar cambios' : 'Registrar'}</button>
           {product && (
             <button
               type="button"
               className="outline secondary"
-              disabled={submitting}
+              disabled={saving}
               onClick={onCancel}
             >Cancelar</button>
           )}
