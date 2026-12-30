@@ -92,8 +92,8 @@ const addPurchase = async (customerId) => {
 // These are writes to three collections. A transaction would undo them
 // together, but MongoDB only has transactions in a replica set and this
 // project runs a single server. So each write leaves here how to undo it, and
-// if a later one fails they are undone. What this does not cover is the
-// process dying halfway.
+// if a later one fails they are undone. What this does not cover: the process
+// dying halfway, or MongoDB saving the sale and its answer getting lost.
 const registerSale = async ({ customerId, paymentMethod, items }) => {
 	const products = await checkSale(customerId, items);
 	const undo = [];
