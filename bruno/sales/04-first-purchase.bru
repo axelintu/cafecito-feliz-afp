@@ -1,0 +1,41 @@
+meta {
+  name: First purchase pays full price (criterion 4)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "customerId": "{{saleCustomerId}}",
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responds 201 without discount", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.saleId).to.be.a("string");
+    expect(res.body.customerId).to.equal(bru.getVar("saleCustomerId"));
+    expect(res.body.discountPercent).to.equal(0);
+    expect(res.body.total).to.equal(45);
+  });
+
+  test("has the lines and the default payment method", function () {
+    expect(res.body.paymentMethod).to.equal("cash");
+    expect(res.body.items).to.eql([{
+      productId: bru.getVar("latteId"),
+      productName: "Café Latte",
+      quantity: 1,
+      unitPrice: 45,
+      lineTotal: 45
+    }]);
+  });
+}

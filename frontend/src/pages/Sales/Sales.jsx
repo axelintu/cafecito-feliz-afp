@@ -6,6 +6,7 @@ import { PRODUCT_MESSAGES } from '../../constants/productMessages.js';
 import { formatMoney } from '../../utils/formatMoney.js';
 import Cart from './Cart.jsx';
 import SaleCustomer from './SaleCustomer.jsx';
+import SaleResult from './SaleResult.jsx';
 
 function SearchTerm({search}) {
   return <span className="search-term">"{search}"</span>;
@@ -83,7 +84,10 @@ function Sales() {
   const [products, setProducts] = useState([]);
   const [hasProducts, setHasProducts] = useState(false);
   const [search, setSearch] = useState('');
-  const { cart, dispatch, customer, setCustomer } = useSale();
+  const {
+    cart, changeCart, customer, changeCustomer,
+    registering, result, stockVersion, checkout,
+  } = useSale();
   // "Agregar cliente" is in the cart and the search field in the customer
   // panel: this ref lets one put the cursor in the other.
   const customerSearchRef = useRef(null);
@@ -115,7 +119,8 @@ function Sales() {
       cancelled = true;
       clearTimeout(searchDebounce);
     };
-  }, [term]);
+  // stockVersion is not used inside: it runs the effect again after a sale
+  }, [term, stockVersion]);
 
   return (
     <>
@@ -131,20 +136,24 @@ function Sales() {
         />
       </form>
 
-      <div className="sales-layout">
+      {/* A disabled fieldset disables every button and field inside it */}
+      <fieldset className="sales-layout" disabled={registering}>
         <section>
           <ProductsList loading={loading} error={error} products={products}
             search={term} cart={cart}
-            onAdd={(product) => dispatch({ type: 'add', product })}
+            onAdd={(product) => changeCart({ type: 'add', product })}
           />
         </section>
         <div>
-          <SaleCustomer customer={customer} onChange={setCustomer}
+          <SaleCustomer customer={customer} onChange={changeCustomer}
             searchRef={customerSearchRef} />
-          <Cart cart={cart} dispatch={dispatch} customer={customer}
-            onAddCustomer={() => customerSearchRef.current?.focus()} />
+          <Cart cart={cart} dispatch={changeCart} customer={customer}
+            onAddCustomer={() => customerSearchRef.current?.focus()}
+            onCheckout={checkout} registering={registering} />
+          {/* Next to "Cobrar": above a long cart it would be off screen */}
+          {result && <SaleResult {...result} />}
         </div>
-      </div>
+      </fieldset>
     </>
   );
 }

@@ -98,6 +98,8 @@ tr[aria-disabled="true"] td {
 	grid-template-columns: 1fr;
 	gap: var(--pico-spacing);
 	align-items: start;
+	/* It is a fieldset: by default it never gets narrower than its content */
+	min-width: 0;
 }
 
 @media (min-width: 1024px) {
@@ -187,6 +189,20 @@ tr[aria-disabled="true"] td {
 .cart-add-customer button {
 	width: auto;
 	margin: 0;
+}
+
+/* Answer to "Cobrar" */
+.sale-result {
+	border-left: 0.25rem solid var(--pico-ins-color);
+}
+
+.sale-result.is-error {
+	border-left-color: var(--pico-del-color);
+}
+
+.sale-result p,
+.sale-result ul {
+	margin-bottom: 0;
 }
 
 /* Customer of the sale in progress */

@@ -1,0 +1,38 @@
+meta {
+  name: One product without stock rejects the whole sale (criterion 7)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 },
+      { "productId": "{{americanoId}}", "quantity": {{americanoTooMany}} }
+    ]
+  }
+}
+
+tests {
+  test("responds 400 with what is available", function () {
+    const available = bru.getVar("americanoStock");
+    const requested = available + 1;
+    expect(res.status).to.equal(400);
+    expect(res.body).to.eql({
+      error: "Insufficient stock",
+      details: [{
+        productId: bru.getVar("americanoId"),
+        productName: "Café Americano",
+        available,
+        requested,
+        message: `Only ${available} available, requested ${requested}`
+      }]
+    });
+  });
+}

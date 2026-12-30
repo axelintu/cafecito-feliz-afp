@@ -1,0 +1,26 @@
+meta {
+  name: Without token responds 401 (criterion 11)
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responds 401 Authentication required", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.equal("Authentication required");
+  });
+}

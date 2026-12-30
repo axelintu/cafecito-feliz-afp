@@ -1,0 +1,28 @@
+meta {
+  name: Quantity 0 responds 422 before checking stock (criterion 10)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 0 },
+      { "productId": "{{americanoId}}", "quantity": {{americanoTooMany}} }
+    ]
+  }
+}
+
+tests {
+  test("responds 422 on the quantity, not 400", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details).to.have.lengthOf(1);
+    expect(res.body.details[0].field).to.equal("items[0].quantity");
+  });
+}
