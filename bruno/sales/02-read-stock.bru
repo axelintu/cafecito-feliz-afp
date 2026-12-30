@@ -1,0 +1,28 @@
+meta {
+  name: Read the products and their stock
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/products
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const find = (name) => res.body.data.find((p) => p.name === name);
+  bru.setVar("latteId", find("Café Latte").id);
+  bru.setVar("latteStock", find("Café Latte").stock);
+  bru.setVar("americanoId", find("Café Americano").id);
+  bru.setVar("americanoStock", find("Café Americano").stock);
+  bru.setVar("americanoTooMany", find("Café Americano").stock + 1);
+  bru.setVar("capuchinoId", find("Capuchino").id);
+}
+
+tests {
+  test("Latte has stock to sell", function () {
+    // Every run sells 3: run npm run seed if this fails
+    expect(bru.getVar("latteStock")).to.be.at.least(3);
+  });
+}

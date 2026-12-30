@@ -1,0 +1,27 @@
+meta {
+  name: The same product twice responds 422
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 },
+      { "productId": "{{latteId}}", "quantity": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responds 422 on items", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details[0].field).to.equal("items");
+  });
+}

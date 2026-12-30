@@ -1,0 +1,29 @@
+meta {
+  name: Without customer there is no discount (criterion 3)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "customerId": null,
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responds 201 without customer or discount", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.customerId).to.equal(null);
+    expect(res.body.discountPercent).to.equal(0);
+    expect(res.body.total).to.equal(45);
+  });
+}

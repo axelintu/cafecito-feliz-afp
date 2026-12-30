@@ -1,0 +1,27 @@
+meta {
+  name: Unknown customer responds 400 (criterion 9)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "customerId": "000000000000000000000000",
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responds 400 Customer not found", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("Customer not found");
+  });
+}

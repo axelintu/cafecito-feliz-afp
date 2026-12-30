@@ -1,0 +1,29 @@
+meta {
+  name: New customer for these sales
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Cliente De Ventas",
+    "phoneOrEmail": "ventas{{$timestamp}}@correo.com"
+  }
+}
+
+script:post-response {
+  bru.setVar("saleCustomerId", res.body.id);
+  bru.setVar("saleCustomerEmail", res.body.phoneOrEmail);
+}
+
+tests {
+  test("starts with 0 purchases", function () {
+    expect(res.body.purchasesCount).to.equal(0);
+  });
+}

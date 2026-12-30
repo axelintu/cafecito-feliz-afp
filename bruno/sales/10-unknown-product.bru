@@ -1,0 +1,28 @@
+meta {
+  name: Unknown product responds 400 (criterion 9)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "items": [
+      { "productId": "{{latteId}}", "quantity": 1 },
+      { "productId": "000000000000000000000000", "quantity": 1 }
+    ]
+  }
+}
+
+tests {
+  test("responds 400 Product not found", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("Product not found");
+    expect(res.body.details[0].productId).to.equal("000000000000000000000000");
+  });
+}

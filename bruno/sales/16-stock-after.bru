@@ -1,0 +1,19 @@
+meta {
+  name: Only the three sales took stock (criteria 2 and 7)
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/products
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("Latte went down by 3 and Americano did not change", function () {
+    const stock = (name) => res.body.data.find((p) => p.name === name).stock;
+    expect(stock("Café Latte")).to.equal(bru.getVar("latteStock") - 3);
+    expect(stock("Café Americano")).to.equal(bru.getVar("americanoStock"));
+  });
+}

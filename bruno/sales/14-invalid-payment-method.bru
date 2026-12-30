@@ -1,0 +1,25 @@
+meta {
+  name: Unknown payment method responds 422 (criterion 10)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/sales
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "paymentMethod": "bitcoin",
+    "items": [{ "productId": "{{latteId}}", "quantity": 1 }]
+  }
+}
+
+tests {
+  test("responds 422 on paymentMethod", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details[0].field).to.equal("paymentMethod");
+  });
+}
