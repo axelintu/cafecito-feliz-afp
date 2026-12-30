@@ -96,8 +96,10 @@ function CartLine({ item, dispatch }) {
 // The totals are not state: they are calculated on every render from the cart
 // and the customer, so they change on their own when either one does. They are
 // what the seller tells the customer; the API calculates them again when the
-// sale is registered (Story 8).
-function Cart({ cart, dispatch, customer, onAddCustomer }) {
+// sale is registered, and its total is the one that counts.
+function Cart({
+  cart, dispatch, customer, onAddCustomer, onCheckout, registering,
+}) {
   const { subtotal, discount, total } =
     cartTotals(cart, customer?.discountPercent);
 
@@ -152,7 +154,12 @@ function Cart({ cart, dispatch, customer, onAddCustomer }) {
           <dd><strong>{formatMoney(total)}</strong></dd>
         </div>
       </dl>
-      <button type="button" disabled={cart.length === 0}>Cobrar</button>
+      <button
+        type="button"
+        disabled={cart.length === 0}
+        aria-busy={registering}
+        onClick={onCheckout}
+      >Cobrar</button>
     </article>
   );
 }

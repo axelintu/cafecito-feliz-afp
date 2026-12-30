@@ -12,6 +12,9 @@ function SaleProvider({ children }) {
   const { user } = useAuth();
   const [cart, dispatch] = useReducer(cartReducer, initialCart);
   const [customer, setCustomer] = useState(null);
+  // Here and not in Sales: if the seller leaves the page and comes back while
+  // the sale is being registered, "Cobrar" is still disabled.
+  const [registering, setRegistering] = useState(false);
   const [sellerId, setSellerId] = useState(user?.userId);
 
   // Another person logged in: they must not get the previous seller's sale.
@@ -23,7 +26,14 @@ function SaleProvider({ children }) {
     dispatch({ type: 'reset' });
   }
 
-  const value = { cart, dispatch, customer, setCustomer };
+  const value = {
+    cart,
+    dispatch,
+    customer,
+    setCustomer,
+    registering,
+    setRegistering,
+  };
   return <SaleContext.Provider value={value}>{children}</SaleContext.Provider>;
 }
 
